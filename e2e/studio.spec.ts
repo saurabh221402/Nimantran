@@ -18,6 +18,8 @@ test('the gallery filters designs and opens a demo', async ({ page }) => {
 });
 
 test('every option in the editor draws a card', async ({ page }) => {
+  // It repaints the card for 70+ options. Alone it takes ~15 s, but under parallel load it passed 30 s.
+  test.slow();
   await openStudio(page);
   let count = 0;
   for (const tab of ['Scene', 'Opening', 'Couple', 'Words', 'Photos', 'Music']) {

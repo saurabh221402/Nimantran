@@ -14,13 +14,29 @@
     {
       "binding": "DB",
       "database_name": "nimantran",
-      "database_id": "local-only",
+      "database_id": "5439fe7f-1bf6-4b05-bb1c-80e7a3f07f31",
       "migrations_dir": "migrations",
     },
   ],
   "ratelimits": [
-    { "name": "RL_WRITE", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } },
-    { "name": "RL_MAKE", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } },
+    {
+      "name": "RL_WRITE",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 20,
+        "period": 60,
+      },
+    },
+    {
+      "name": "RL_MAKE",
+      "namespace_id": "1002",
+      "simple": {
+        "limit": 5,
+        "period": 60,
+      },
+    },
   ],
-  "observability": { "enabled": false },
+  "observability": {
+    "enabled": false,
+  },
 }
