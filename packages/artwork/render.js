@@ -17,6 +17,8 @@ page.on('pageerror', (error) => {
   throw error;
 });
 const load = async () => {
+  // A new page each time, because the brushes declare globals and remember the last scene.
+  await page.goto('about:blank');
   await page.setContent(
     `<svg width="0" height="0">${wobble('wob', 0.018, 4, 9)}${wobble('fin', 0.03, 8, 3.5)}</svg>`,
   );
