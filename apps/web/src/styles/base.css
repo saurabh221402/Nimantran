@@ -1,0 +1,150 @@
+:root {
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: #2a0f1c;
+  color: #2a0f1c;
+  font:
+    16px/1.5 Mukta,
+    'Noto Sans Devanagari',
+    sans-serif;
+  overflow: hidden;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  text-wrap: balance;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 99px;
+  min-height: 44px;
+  padding: 6px 16px;
+  font-weight: 700;
+}
+:focus-visible {
+  outline: 3px solid #ff8a00;
+  outline-offset: 2px;
+}
+#app {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 440px;
+}
+#stage {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+#phone {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  max-width: 480px;
+  overflow: hidden;
+  background: var(--pale);
+  transform-origin: top center;
+  transition: transform 0.3s;
+}
+#card {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  color: var(--ink);
+  font:
+    17px/1.55 var(--body),
+    Mukta,
+    'Noto Sans Bengali',
+    'Noto Sans',
+    sans-serif;
+}
+.open #card {
+  overscroll-behavior: contain;
+}
+#fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+#top {
+  transition: transform 0.3s;
+  position: absolute;
+  z-index: 6;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 8px;
+}
+#top button {
+  background: #ffffffe6;
+  color: #2a0f1c;
+  font-size: 15px;
+  padding: 4px 14px;
+}
+#top.up {
+  transform: translateY(-70px);
+}
+#edit,
+#back {
+  display: none;
+}
+.guest #edit,
+.guest #back {
+  display: block;
+}
+
+/* a guest's own page has no editor */
+.visitor #edit,
+.visitor #back,
+.visitor #panel,
+.visitor #home {
+  display: none !important;
+}
+.lost {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #2a0f1c;
+  color: #fff;
+  text-align: center;
+  padding: 30vh 24px 0;
+}
+.lost h1 {
+  font:
+    400 34px/1.2 'Rozha One',
+    serif;
+  margin-bottom: 12px;
+}
+.guest #app {
+  grid-template-columns: minmax(0, 1fr);
+}
+.guest #panel {
+  display: none;
+}
+#home {
+  display: none;
+}

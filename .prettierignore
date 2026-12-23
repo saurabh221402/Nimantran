@@ -1,0 +1,7 @@
+dist
+package-lock.json
+apps/web/public/art
+.wrangler
+test-results
+playwright-report
+e2e/results
