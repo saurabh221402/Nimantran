@@ -109,11 +109,19 @@ test('the guest page is private, safe and has a share picture', async ({ request
   const html = await page.text();
   expect(html).toContain('og:title');
   expect(html).toContain('kamal-share.jpg');
+  // The home page has its own preview tags. A guest page must not carry both.
+  expect(html.match(/property="og:title"/g)).toHaveLength(1);
+  expect(html).not.toContain('workers.dev');
   expect(html).not.toContain('<script>x');
   expect(page.headers()['x-robots-tag']).toContain('noindex');
   expect(page.headers()['content-security-policy']).toBeTruthy();
   expect((await request.get('/art/kamal-share.jpg')).status()).toBe(200);
   expect((await request.get('/w/nope')).status()).toBe(404);
+});
+
+test('the home page has a share picture too', async ({ request }) => {
+  const html = await (await request.get('/')).text();
+  expect(html).toMatch(/property="og:image" content="https:\/\/[^"]+\.jpg"/);
 });
 
 test('a flood of replies is stopped', async ({ request }) => {

@@ -25,6 +25,7 @@ export const pageRoutes: Routes = {
     return new HTMLRewriter()
       .on('title', { element: (element) => void element.setInnerContent(title) })
       .on('meta[name="description"]', { element: (element) => void element.remove() })
+      .on('meta[property^="og:"], meta[name^="twitter:"]', { element: (element) => void element.remove() })
       .on('head', { element: (element) => void element.append(tags.join(''), { html: true }) })
       .transform(await page(env.ASSETS, url, card ? 200 : 404));
   },
