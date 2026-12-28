@@ -25,6 +25,19 @@ The owner does the steps marked **Owner**. Check each one against Cloudflare's c
 5. Do "After every release" below.
 6. **Owner:** connect the domain in Cloudflare when there is one.
 
+## Deploying from Cloudflare's own build
+
+If the repository is connected to Cloudflare so that a push builds and deploys, the project is not at the top of the repository, so give the build these settings. A bare `wrangler deploy` fails with "run in the root of a workspace".
+
+| Setting        | Value                                                                                                                                         |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root directory | `/` (the top of the repository)                                                                                                               |
+| Build command  | `npm run build`                                                                                                                               |
+| Deploy command | `npx wrangler d1 migrations apply DB --remote --config apps/server/wrangler.jsonc && npx wrangler deploy --config apps/server/wrangler.jsonc` |
+| Build variable | `NODE_VERSION` = `22` (Wrangler and this project need 22.19 or newer)                                                                         |
+
+Do not use `npm run deploy` there. It also runs the browser tests, which Cloudflare's build does not have. Run `npm run check` yourself before you push. `MAKER_KEY` must already be set as a secret on the Worker. The deploy command above was checked here only as a dry run (`wrangler deploy --dry-run --config apps/server/wrangler.jsonc`).
+
 ## Before every release
 
 - `npm run check` passes on `main` and the working tree is clean.
