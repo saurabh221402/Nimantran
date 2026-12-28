@@ -419,7 +419,7 @@ export const SAMPLE_CARD: CardState = {
   scratchDate: false,
   language: 'en',
   customBlessing: '',
-  firstName: 'Aarav',
+  firstName: 'Saurav',
   secondName: 'Meera',
   date: '2027-02-14',
   time: '19:30',

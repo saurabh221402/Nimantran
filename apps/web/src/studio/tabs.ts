@@ -97,7 +97,7 @@ const Words: Tab = ({ editor: { card } }) => {
   return `<h3>Language</h3>${f.chips('language', languages)}<p class="note">This changes the card’s own wording. Type names in any script you like.</p>
     ${f.input('firstName', 'First name', { max: 30 })}${f.input('secondName', 'Second name', { max: 30 })}
     <div class="cols"><div>${f.input('date', 'Wedding date', { type: 'date' })}</div><div>${f.input('time', 'Time', { type: 'time' })}</div></div>
-    ${f.input('venue', 'Main venue and city', { max: 90 })}${f.input('hashtag', 'Hashtag', { hint: '#AaravKiMeera', max: 40 })}
+    ${f.input('venue', 'Main venue and city', { max: 90 })}${f.input('hashtag', 'Hashtag', { hint: '#SauravKiMeera', max: 40 })}
     <h3>Blessing</h3>${f.chips('blessing', blessings)}${card.blessing === 'own' ? f.input('customBlessing', 'Your blessing') : ''}
     ${f.area('message', 'Invitation message', LOCALES[card.language].words.message)}${f.area('familyOne', 'First family')}${f.area('familyTwo', 'Second family')}
     ${f.area('story', 'Our story')}${f.area('dressCode', 'What to wear')}${f.area('travel', 'Travel and stay')}

@@ -36,7 +36,7 @@ const names: Tab = ({ editor: { card } }) => {
     <h3>Language of the card</h3>${f.chips('language', languages)}
     ${f.input('firstName', 'First name', { max: 30 })}${f.input('secondName', 'Second name', { max: 30 })}
     <div class="cols"><div>${f.input('date', 'Wedding date', { type: 'date' })}</div><div>${f.input('time', 'Time', { type: 'time' })}</div></div>
-    ${f.input('venue', 'Main venue and city', { max: 90 })}${f.input('hashtag', 'Hashtag (optional)', { hint: '#AaravKiMeera', max: 40 })}
+    ${f.input('venue', 'Main venue and city', { max: 90 })}${f.input('hashtag', 'Hashtag (optional)', { hint: '#SauravKiMeera', max: 40 })}
     <h3>Blessing</h3>${f.chips('blessing', blessings)}${card.blessing === 'own' ? f.input('customBlessing', 'Your blessing') : ''}`;
 };
 
