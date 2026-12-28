@@ -21,19 +21,30 @@ const SAMPLE_FIELDS: [keyof CardState, string, CardState['sections'][number]['id
   ['contactPhone', 'Contact phone', 'contact'],
 ];
 
-/** What the family should check before guests see the card. */
-export function reviewCard(card: CardState, photos: number): string[] {
-  const on = (id: string) => card.sections.some((section) => section.id === id && section.on);
-  const notes = SAMPLE_FIELDS.filter(
-    ([key, , section]) => card[key] === SAMPLE_CARD[key] && (!section || on(section)),
-  ).map(([, label]) => `${label} is still our sample text.`);
-  if (card.showShop && card.shopName === SAMPLE_CARD.shopName)
-    notes.push('Card shop name is still our sample text.');
-  if (card.date === SAMPLE_CARD.date) notes.push('The wedding date is still our sample date.');
-  if (card.tune === 'own') notes.push('Your own song cannot go live yet. Guests will hear the sitar.');
-  if (on('photos') && !photos) notes.push('No photos added, so guests will not see the photo section.');
-  return notes;
+export interface ReviewItem {
+  text: string;
+  /** Where to fix it: a card field such as `venue`, or `photos` or `tune`. */
+  field: string;
 }
+
+/** What the family should check before guests see the card. */
+export function reviewItems(card: CardState, photos: number): ReviewItem[] {
+  const on = (id: string) => card.sections.some((section) => section.id === id && section.on);
+  const items: ReviewItem[] = SAMPLE_FIELDS.filter(
+    ([key, , section]) => card[key] === SAMPLE_CARD[key] && (!section || on(section)),
+  ).map(([key, label]) => ({ text: `${label} is still our sample text.`, field: key }));
+  if (card.showShop && card.shopName === SAMPLE_CARD.shopName)
+    items.push({ text: 'Card shop name is still our sample text.', field: 'shopName' });
+  if (card.date === SAMPLE_CARD.date)
+    items.push({ text: 'The wedding date is still our sample date.', field: 'date' });
+  if (card.tune === 'own')
+    items.push({ text: 'Your own song cannot go live yet. Guests will hear the sitar.', field: 'tune' });
+  if (on('photos') && !photos)
+    items.push({ text: 'No photos added, so guests will not see the photo section.', field: 'photos' });
+  return items;
+}
+export const reviewCard = (card: CardState, photos: number): string[] =>
+  reviewItems(card, photos).map((item) => item.text);
 
 /** Turns the card being edited into the one guests see. */
 export class Publisher {
@@ -48,17 +59,23 @@ export class Publisher {
     private readonly live: { slug: string; token: string; api: FamilyApi } | null,
   ) {}
 
-  start(onPublished: (message: string) => void): void {
+  /** `onFix` takes the family to the field a check-list item is about. */
+  start(onPublished: (message: string) => void, onFix: (field: string) => void): void {
     this.dialog.id = 'dlg';
     this.dialog.addEventListener('click', (event) => {
-      if ((event.target as HTMLElement).dataset.close !== undefined) this.dialog.close();
+      const { close, fix } = (event.target as HTMLElement).dataset;
+      if (close !== undefined) this.dialog.close();
+      if (fix) {
+        this.dialog.close();
+        onFix(fix);
+      }
     });
     document.body.append(this.dialog);
     this.button.id = 'live';
     this.button.className = 'hot';
     this.button.textContent = 'Make it live';
     this.button.addEventListener('click', () => this.ask(onPublished));
-    document.querySelector('#panel header div')?.prepend(this.button);
+    document.querySelector('#panel .bar')?.prepend(this.button);
     if (!this.live) return;
     this.published = this.current();
     this.refresh();
@@ -73,19 +90,24 @@ export class Publisher {
   }
   private refresh(): void {
     const changed = this.current() !== this.published;
-    this.button.textContent = changed ? 'Update live card' : 'Live and up to date';
+    this.button.textContent = changed ? 'Update live card' : 'Up to date';
     this.button.disabled = !changed;
   }
 
   private ask(onPublished: (message: string) => void): void {
-    const notes = reviewCard(this.editor.card, this.editor.photos.length);
+    const items = reviewItems(this.editor.card, this.editor.photos.length);
     const action = this.live ? 'Update for guests' : 'Make it live';
-    const review = notes.length
-      ? `<p>Please check these first:</p><ul>${notes.map((note) => `<li>${esc(note)}</li>`).join('')}</ul>`
+    const review = items.length
+      ? `<p>Guests will see these as they are. Fix them now, or go live anyway.</p><ul class="check">${items
+          .map(
+            ({ text, field }) =>
+              `<li><span>${esc(text)}</span><button type="button" data-fix="${esc(field)}">Fix</button></li>`,
+          )
+          .join('')}</ul>`
       : '<p>Everything is filled in.</p>';
-    const key =
-      '<label for="mk">Maker key</label><input id="mk" type="password" autocomplete="current-password" required>';
-    this.dialog.innerHTML = `<form method="dialog"><h2>${this.live ? 'Update the live card' : 'Make this card live'}</h2>${review}${this.live ? '' : key}
+    const key = `<label for="mk">Maker key</label><input id="mk" type="password" autocomplete="current-password" required>
+      <p class="note">Your card shop was given this key. It is only needed once, to make the card live.</p>`;
+    this.dialog.innerHTML = `<form method="dialog"><h2>${this.live ? 'Update the live card' : 'Ready to go live?'}</h2>${review}${this.live ? '' : key}
       <p class="err" role="alert"></p><div class="row"><button type="button" data-close>Go back</button><button class="hot" id="golive">${action}</button></div></form>`;
     this.dialog.showModal();
     this.dialog.querySelector('form')!.addEventListener('submit', async (event) => {
@@ -136,8 +158,10 @@ export class Publisher {
   }
 
   private showFamilyLink(link: string): void {
+    const message = `Your wedding card is ready. This private link opens the editor, your guest list and the replies. Keep it safe and do not share it with guests: ${link}`;
     this.dialog.innerHTML = `<h2>The card is live</h2><p>This is the family’s own link. It opens the editor, the guest links and the replies. Save it now, because it cannot be shown again, and never send it to guests.</p>
-      <input readonly aria-label="Family link"><div class="row"><button type="button" id="cp">Copy link</button><a class="hot" id="gof">Open the family page</a></div>`;
+      <input readonly aria-label="Family link"><div class="row"><button type="button" id="cp">Copy link</button><a id="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(message)}">Send to the family on WhatsApp</a></div>
+      <div class="row"><a class="hot" id="gof">Open the family page</a></div>`;
     this.dialog.querySelector('input')!.value = link;
     byId<HTMLAnchorElement>('gof').href = link;
     byId('cp').addEventListener('click', (event) => void copyText(event.target as HTMLElement, link));

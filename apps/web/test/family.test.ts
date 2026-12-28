@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SAMPLE_CARD } from '@nimantran/card-schema';
 import { initial } from '../src/card/opening';
-import { reviewCard } from '../src/family/publisher';
+import { reviewCard, reviewItems } from '../src/family/publisher';
 import { parseGuests, toCsv } from '../src/family/share';
 
 describe('guest lists', () => {
@@ -21,6 +21,10 @@ describe('guest lists', () => {
 describe('reviewCard', () => {
   it('lists sample text that guests would see', () => {
     expect(reviewCard(SAMPLE_CARD, 1).join()).toContain('First name');
+  });
+  it('says which field each note is about, so it can be fixed in one tap', () => {
+    const fields = reviewItems(SAMPLE_CARD, 0).map((item) => item.field);
+    expect(fields).toEqual(expect.arrayContaining(['firstName', 'venue', 'date', 'photos']));
   });
   it('is quiet about sections that are off', () => {
     const card = { ...SAMPLE_CARD, sections: [] };

@@ -13,7 +13,7 @@ import { byId } from '../lib/dom';
 import { showLost } from '../lost';
 import { Editor } from './editor';
 import { Gallery } from './gallery';
-import { Panel } from './panel';
+import { Panel, wantsGuided } from './panel';
 import { TABS } from './tabs';
 
 type Place = 'home' | 'studio' | 'guest';
@@ -48,6 +48,8 @@ export async function openStudio(link: { slug: string; token: string } | null): 
     view,
     family ? { ...TABS, ...family.tabs } : TABS,
     family ? 'Guests' : 'Designs',
+    // A live card already has its details, so a family goes straight to every setting.
+    family ? null : wantsGuided(),
   );
   const go = (place: Place) => {
     document.body.classList.remove('home', 'studio', 'guest');
@@ -72,7 +74,6 @@ export async function openStudio(link: { slug: string; token: string } | null): 
       go('home');
     });
   }
-  byId('play').addEventListener('click', () => view.replay());
   byId('view').addEventListener('click', () => {
     go('guest');
     view.replay();
@@ -85,10 +86,13 @@ export async function openStudio(link: { slug: string; token: string } | null): 
   view.render(editor.card, editor.photos);
   view.start();
   family?.start(panel);
-  publisher.start((message) => {
-    panel.drawCard();
-    family?.say(message);
-  });
+  publisher.start(
+    (message) => {
+      panel.drawCard();
+      family?.say(message);
+    },
+    (field) => panel.reveal(field),
+  );
   gallery.draw();
   panel.draw();
   go(link ? 'studio' : 'home');

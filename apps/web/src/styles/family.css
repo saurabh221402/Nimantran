@@ -20,6 +20,18 @@
   padding-left: 20px;
   margin: 8px 0;
 }
+#dlg ul.check {
+  padding: 0;
+}
+#dlg .note {
+  font-size: 14px;
+  margin-top: 8px;
+}
+#dlg .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 #dlg label {
   display: block;
   font-weight: 700;
@@ -118,14 +130,4 @@
     400 36px/1.1 'Rozha One',
     serif;
   color: #7d1230;
-}
-@media (max-width: 859px) {
-  #panel header div {
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  #panel header button {
-    flex: none !important;
-    white-space: nowrap;
-  }
 }

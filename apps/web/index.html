@@ -20,6 +20,10 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237d1230'/%3E%3Cpath d='M16 6c-3 4-6 6-6 10a6 6 0 0 0 12 0c0-4-3-6-6-10z' fill='%23f8a81c'/%3E%3C/svg%3E"
+    />
+    <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Cormorant+Upright:wght@500;600&family=Great+Vibes&family=Hind+Siliguri:wght@400;700&family=Marcellus&family=Mukta+Mahee:wght@400;700&family=Mukta+Malar:wght@400;700&family=Mukta+Vaani:wght@400;700&family=Mukta:wght@400;700&family=Noto+Sans+Telugu:wght@400;700&family=Rozha+One&family=Yatra+One&display=swap"
     />
@@ -111,12 +115,19 @@
       </div>
       <aside id="panel" aria-label="Card settings">
         <header>
-          <h2>Card studio</h2>
-          <div>
-            <button id="all">Designs</button><button id="undo">Undo</button><button id="redo">Redo</button
-            ><button id="play">Play opening</button><button id="view" class="hot">Guest view</button>
+          <div class="title">
+            <h2>Card studio</h2>
+            <button id="all">All designs</button><button id="mode" aria-pressed="false">All settings</button>
+          </div>
+          <div class="bar">
+            <button id="undo" aria-label="Undo">
+              <span class="ic" aria-hidden="true">↶</span><i>Undo</i></button
+            ><button id="redo" aria-label="Redo">
+              <span class="ic" aria-hidden="true">↷</span><i>Redo</i></button
+            ><button id="view">Preview</button>
           </div>
         </header>
+        <nav id="steps" aria-label="Steps"></nav>
         <nav id="tabs" role="tablist"></nav>
         <div id="ctl"></div>
       </aside>

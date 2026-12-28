@@ -25,3 +25,5 @@ Newest last. Add one when a choice would be hard to reverse, or when someone wou
 **11. Photos live in the database.** It avoids a second service while we are small. Move them to R2 when the database fills up.
 
 **12. TypeScript stays on 5.9 for now.** The linting tools must support a new major version before we move to it. Check from time to time.
+
+**13. The editor opens in guided steps (owner and Claude, December 2026).** New cards start in five steps (look, names, functions, details, finish), because shops want to finish in ten minutes without knowing where each setting lives. The nine tabs stay behind "All settings", and the choice is remembered in the browser (`nimantran-mode`). A family's live card skips the steps, because its details are already filled in. The go-live list has a Fix button for each item, so nothing is a dead end. Browser tests keep using the tabs by setting that choice first (`guided` in `e2e/helpers.ts`).

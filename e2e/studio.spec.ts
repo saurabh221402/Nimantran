@@ -75,6 +75,10 @@ test('functions can be added, changed, moved and split by side', async ({ page }
   const before = await page.locator('.ev').count();
   await page.click('[data-act=function-add]');
   await expect(page.locator('.ev')).toHaveCount(before + 1);
+  // Functions are one line each until they are opened.
+  await expect(page.locator('[data-fn="0"]')).not.toHaveAttribute('open', '');
+  await page.click('[data-fn="0"] summary');
+  await page.click('[data-fn="1"] summary');
   await page.selectOption('[id="i-functions.0.type"]', 'nikah');
   await page.fill('[id="i-functions.0.venue"]', '<img src=x onerror=alert(1)>');
   await expect(page.locator('.ev').first()).toContainText('<img src=x');

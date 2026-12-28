@@ -26,6 +26,7 @@ Browser ── /            gallery and editor          (static files)
 
 - `card/card-view.ts` draws a card from a `CardState`. The editor and the guest page both use it, so what the family sees is what guests get. It remembers what each part was drawn from and skips parts that did not change.
 - `card/` helpers: `sections` (HTML below the cover), `opening`, `petals` (canvas), `scratch`, `music` (Web Audio), `reply-form`, `flat-art` (drawn scenes, couple and icons).
+- `studio/steps.ts` is the guided flow: five steps built from the same field helpers and `data-in` / `data-act` controls as the tabs, so it needs no event code of its own. `Panel` shows either the steps or the tabs.
 - `studio/editor.ts` holds the card being edited, undo history and saved cards. `panel.ts` turns clicks and typing into changes. `tabs.ts` is the HTML for each tab. Controls name the field they change, such as `data-in="groom.skin"`, so most new options need no new event code.
 - `family/publisher.ts` makes a card live and updates it. `family-page.ts` adds the Guests and Replies tabs.
 - `lib/color.ts` works out every colour from the two the family picks and keeps text readable.

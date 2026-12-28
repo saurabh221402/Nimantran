@@ -6,7 +6,18 @@ import { SAMPLE_CARD } from '@nimantran/card-schema';
 export const MAKER_KEY = 'e2e-key';
 
 /** Fails a test when any page it opened throws an error. */
-export const test = base.extend<{ errors: string[] }>({
+export const test = base.extend<{ errors: string[]; guided: boolean }>({
+  /** Most tests drive every setting at once. A test that wants the guided steps says `test.use({ guided: true })`. */
+  guided: [false, { option: true }],
+  page: async ({ page, guided }, use) => {
+    await page.addInitScript(
+      (mode) => {
+        if (!localStorage.getItem('nimantran-mode')) localStorage.setItem('nimantran-mode', `"${mode}"`);
+      },
+      guided ? 'guided' : 'advanced',
+    );
+    await use(page);
+  },
   errors: [
     async ({ context }, use) => {
       const errors: string[] = [];
