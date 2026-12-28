@@ -28,7 +28,7 @@ describe('normalizeCard', () => {
       mainColor: SAMPLE_CARD.mainColor,
       date: SAMPLE_CARD.date,
       time: SAMPLE_CARD.time,
-      firstName: 'Aarav',
+      firstName: SAMPLE_CARD.firstName,
     });
     expect(card).not.toHaveProperty('evil');
     expect(card.functions).toEqual([

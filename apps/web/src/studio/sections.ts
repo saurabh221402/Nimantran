@@ -9,20 +9,31 @@ import { fieldsFor } from './fields';
 import { COLOR_PAIRS, LABELS } from './labels';
 import { scenePicture } from './pictures';
 
-export interface TabInput {
+/** What every page of the editor is given to draw itself. */
+export interface PageInput {
   editor: Editor;
   hasSong: boolean;
+  /** True when the family is editing a card that guests can already see. */
+  live: boolean;
 }
-export type Tab = (input: TabInput) => string;
+export type Render = (input: PageInput) => string;
+
+/** Groups and functions the person has opened. They stay open when the page is drawn again after a change. */
+export const openMore = new Set<string>();
+export const openFunctions = new WeakSet<object>();
+
+/** Less common settings, one line until they are needed. */
+export const more = (id: string, title: string, body: string): string =>
+  `<details class="box fold" data-more="${id}" ${openMore.has(id) ? 'open' : ''}><summary><b>${title}</b></summary>${body}</details>`;
 
 const moveButtons = (kind: 'function' | 'section', i: number, count: number, name: string) =>
   `<button data-act="${kind}-up" data-i="${i}" ${i ? '' : 'disabled'} aria-label="Move ${esc(name)} up">Up</button><button data-act="${kind}-down" data-i="${i}" ${i < count - 1 ? '' : 'disabled'} aria-label="Move ${esc(name)} down">Down</button>`;
 const tile = (attributes: string, on: boolean, style: string, picture: string, name: string) =>
   `<button class="tile" ${attributes} ${pressed(on)}><span style="${style}">${picture}</span>${esc(name)}</button>`;
 
-/** The ready-made designs as pictures to tap. */
-export const designTiles = (editor: Editor): string =>
-  TEMPLATE_IDS.map((id: TemplateId) => {
+/** The ready-made designs as pictures to tap, and a button for a surprise. */
+export const designs = (editor: Editor): string =>
+  `<div class="grid">${TEMPLATE_IDS.map((id: TemplateId) => {
     const { name, look } = TEMPLATES[id];
     return tile(
       `data-act="template" data-v="${id}"`,
@@ -31,28 +42,26 @@ export const designTiles = (editor: Editor): string =>
       scenePicture(look.scene),
       name,
     );
-  }).join('');
+  }).join('')}</div>
+  <div class="chips" style="margin-top:12px"><button data-act="surprise">Surprise me</button></div>`;
 
-/** Ready-made colour pairs, for families who do not want to pick two colours by hand. */
-export const colourPairs = (card: CardState): string =>
-  COLOR_PAIRS.map(
+export const colours = (card: CardState): string => {
+  const f = fieldsFor(card);
+  const pairs = COLOR_PAIRS.map(
     ([main, accent], i) =>
       `<button class="pal" data-act="colors" data-i="${i}" aria-label="Colour pair ${i + 1}" ${pressed(card.mainColor === main && card.accentColor === accent)} style="background:linear-gradient(120deg,${main} 50%,${accent} 50%)"></button>`,
   ).join('');
-
-const Designs: Tab = ({ editor }) => {
-  const saved = editor.saved.map(
-    (item, i) =>
-      `<div class="box line"><b>${esc(item.name)}</b><button data-act="open" data-i="${i}">Open</button><button data-act="forget" data-i="${i}">Delete</button></div>`,
-  );
-  return `<h3>Ready-made designs</h3><div class="grid">${designTiles(editor)}</div>
-    <p class="note">Choosing a design keeps the names, dates and words you typed.</p>
-    <div class="chips" style="margin-top:12px"><button data-act="surprise" class="hot">Surprise me</button></div>
-    <h3>Saved cards</h3><div class="line"><input id="sname" maxlength="40" placeholder="Customer or card name" aria-label="Card name"><button data-act="save" class="hot">Save</button></div>${saved.join('')}
-    <p class="note" id="smsg" role="status">Saved in this browser only. Photos and songs are not included.</p><div class="chips"><button data-act="reset">Start again</button></div>`;
+  return `<div class="chips">${pairs}</div><div class="cols">${f.color('mainColor', 'Main colour')}${f.color('accentColor', 'Second colour')}</div>`;
 };
 
-const Scene: Tab = ({ editor: { card } }) => {
+export const opening = (card: CardState): string => {
+  const f = fieldsFor(card);
+  return `${f.chips('opening', LABELS.opening)}<div class="chips" style="margin-top:12px"><button data-act="replay">Play the opening</button></div>
+    ${f.check('scratchDate', 'Hide the date under a gold scratch panel')}`;
+};
+
+/** The painted place and the look of the lettering and the air around it. */
+export const style = (card: CardState): string => {
   const f = fieldsFor(card);
   const scenes = SCENES.map((id) =>
     tile(
@@ -65,21 +74,13 @@ const Scene: Tab = ({ editor: { card } }) => {
   );
   return `<h3>Scene</h3><div class="grid">${scenes.join('')}</div>
     <h3>Time</h3>${f.chips('night', { false: 'Day', true: 'Night' })}
-    <h3>Colours</h3><div class="chips">${colourPairs(card)}</div><div class="cols">${f.color('mainColor', 'Main colour')}${f.color('accentColor', 'Second colour')}</div>
     <h3>Decoration at the top</h3>${f.chips('topDecor', LABELS.topDecor)}
     <h3>Falling through the air</h3>${f.chips('falling', LABELS.falling)}
     <h3>How much</h3>${f.chips('fallingAmount', LABELS.fallingAmount)}
     <h3>Lettering</h3>${f.chips('font', LABELS.font)}${f.check('depth', '3D depth when the pointer or finger moves')}`;
 };
 
-const Opening: Tab = ({ editor: { card } }) => {
-  const f = fieldsFor(card);
-  return `<h3>How the card opens</h3>${f.chips('opening', LABELS.opening)}
-    <div class="chips" style="margin-top:14px"><button data-act="replay" class="hot">Play opening</button></div>
-    ${f.check('scratchDate', 'Hide the date under a gold scratch panel')}${f.check('autoMusic', 'Start music when the card opens')}`;
-};
-
-const Couple: Tab = ({ editor: { card } }) => {
+export const couple = (card: CardState): string => {
   const f = fieldsFor(card);
   return `${f.check('showCouple', 'Show the couple')}
     <h3>Groom’s outfit</h3>${f.chips('groom.outfit', LABELS.groomOutfit)}<h3>Groom’s head</h3>${f.chips('groom.headwear', LABELS.groomHeadwear)}
@@ -90,27 +91,31 @@ const Couple: Tab = ({ editor: { card } }) => {
     <h3>Bride’s skin tone</h3>${f.skin('bride.skin')}`;
 };
 
-const Words: Tab = ({ editor: { card } }) => {
+/** For shops with many customers: cards kept by name in this browser. */
+export const saved = ({ saved: items }: Editor): string => {
+  const list = items.map(
+    (item, i) =>
+      `<div class="box line"><b>${esc(item.name)}</b><button data-act="open" data-i="${i}">Open</button><button data-act="forget" data-i="${i}">Delete</button></div>`,
+  );
+  return `<div class="line"><input id="sname" maxlength="40" placeholder="Customer or card name" aria-label="Card name"><button data-act="save" class="hot">Save</button></div>${list.join('')}
+    <p class="note" id="smsg" role="status">Saved in this browser only. Photos and songs are not included.</p><div class="chips"><button data-act="reset">Start a new card</button></div>`;
+};
+
+export const names = (card: CardState): string => {
   const f = fieldsFor(card);
   const languages = Object.fromEntries(LANGUAGES.map((id) => [id, LOCALES[id].name]));
   const blessings = Object.fromEntries(Object.entries(BLESSING_TEXT).map(([id, { label }]) => [id, label]));
-  return `<h3>Language</h3>${f.chips('language', languages)}<p class="note">This changes the card’s own wording. Type names in any script you like.</p>
+  return `<h3>Language of the card</h3>${f.chips('language', languages)}
     ${f.input('firstName', 'First name', { max: 30 })}${f.input('secondName', 'Second name', { max: 30 })}
     <div class="cols"><div>${f.input('date', 'Wedding date', { type: 'date' })}</div><div>${f.input('time', 'Time', { type: 'time' })}</div></div>
-    ${f.input('venue', 'Main venue and city', { max: 90 })}${f.input('hashtag', 'Hashtag', { hint: '#SauravKiMeera', max: 40 })}
-    <h3>Blessing</h3>${f.chips('blessing', blessings)}${card.blessing === 'own' ? f.input('customBlessing', 'Your blessing') : ''}
-    ${f.area('message', 'Invitation message', LOCALES[card.language].words.message)}${f.area('familyOne', 'First family')}${f.area('familyTwo', 'Second family')}
-    ${f.area('story', 'Our story')}${f.area('dressCode', 'What to wear')}${f.area('travel', 'Travel and stay')}
-    ${f.input('liveUrl', 'Live stream link', { hint: 'https://', type: 'url', max: 300 })}${f.input('contactName', 'Contact person')}${f.input('contactPhone', 'Contact phone', { type: 'tel', max: 20 })}
-    ${f.input('shopName', 'Card shop name')}${f.check('showShop', 'Show the card shop name')}`;
+    ${f.input('venue', 'Main venue and city', { max: 90 })}${f.input('hashtag', 'Hashtag (optional)', { hint: '#AaravKiMeera', max: 40 })}
+    <h3>Blessing</h3>${f.chips('blessing', blessings)}${card.blessing === 'own' ? f.input('customBlessing', 'Your blessing') : ''}`;
 };
 
-/** Functions the family has opened. They stay open while the list is drawn again after a change. */
-export const openFunctions = new WeakSet<object>();
-/** The functions shops add most often, as one-tap buttons. */
+/** The functions the shops add most often, as one-tap buttons. */
 const QUICK_FUNCTIONS: FunctionType[] = ['haldi', 'mehndi', 'sangeet', 'engagement', 'reception'];
 
-export const Functions: Tab = ({ editor: { card } }) => {
+export const functions = ({ card }: Editor): string => {
   const f = fieldsFor(card);
   const names = LOCALES.en.functions;
   const boxes = card.functions.map((fn, i) => {
@@ -125,7 +130,7 @@ export const Functions: Tab = ({ editor: { card } }) => {
     ]
       .filter(Boolean)
       .join(' · ');
-    return `<details class="box fn" data-fn="${i}" ${openFunctions.has(fn) ? 'open' : ''}><summary><b>${esc(title)}</b><span>${esc(glance)}</span></summary>
+    return `<details class="box fold fn" data-fn="${i}" ${openFunctions.has(fn) ? 'open' : ''}><summary><b>${esc(title)}</b><span>${esc(glance)}</span></summary>
       <div class="line">${moveButtons('function', i, card.functions.length, title)}<button data-act="function-remove" data-i="${i}">Remove</button></div>
       ${f.select(
         at + 'type',
@@ -148,39 +153,29 @@ export const Functions: Tab = ({ editor: { card } }) => {
     <h3>Add another</h3><div class="chips">${quick}<button class="hot" data-act="function-add">Add a function</button></div>`;
 };
 
-const Sections: Tab = ({ editor: { card } }) => {
-  const f = fieldsFor(card);
-  const rows = card.sections.map(
+export const photos = ({ card, photos: list }: Editor): string => {
+  const thumbs = list.map(
+    (src, i) =>
+      `<div><img alt="Photo ${i + 1}" src="${esc(src)}"><button data-act="photo-remove" data-i="${i}">Remove</button></div>`,
+  );
+  return `<label for="pf">Add up to 8 photos</label><input id="pf" type="file" accept="image/*" multiple>
+    <div class="mini">${thumbs.join('')}</div><p class="note" id="pmsg" role="status">${list.length ? '' : 'The card shows sample pictures until you add your own.'}</p>
+    <h3>Frame</h3>${fieldsFor(card).chips('photoFrame', LABELS.photoFrame)}`;
+};
+
+/** Switch parts of the card on or off, and put them in the order the family wants. */
+export const parts = ({ sections }: CardState): string => {
+  const f = fieldsFor({ sections });
+  const rows = sections.map(
     ({ id }, i) =>
-      `<div class="box line">${f.check(`sections.${i}.on`, LABELS.section[id])}${moveButtons('section', i, card.sections.length, LABELS.section[id])}</div>`,
+      `<div class="line">${f.check(`sections.${i}.on`, LABELS.section[id])}${moveButtons('section', i, sections.length, LABELS.section[id])}</div>`,
   );
   return `<p class="note">Switch parts on or off, and move them into the order you want.</p>${rows.join('')}`;
 };
 
-export const Photos: Tab = ({ editor: { card, photos } }) => {
-  const list = photos.map(
-    (src, i) =>
-      `<div><img alt="Photo ${i + 1}" src="${esc(src)}"><button data-act="photo-remove" data-i="${i}">Remove</button></div>`,
-  );
-  return `<h3>Frame</h3>${fieldsFor(card).chips('photoFrame', LABELS.photoFrame)}<label for="pf">Add up to 8 photos</label><input id="pf" type="file" accept="image/*" multiple>
-    <div class="mini">${list.join('')}</div><p class="note" id="pmsg" role="status">${photos.length ? '' : 'The card shows sample pictures until you add your own.'}</p>`;
-};
-
-export const Music: Tab = ({ editor: { card }, hasSong }) => {
+export const music = ({ editor: { card }, hasSong }: PageInput): string => {
   const f = fieldsFor(card);
   const own = `<label for="mf">Choose a song</label><input id="mf" type="file" accept="audio/*"><p class="note" id="mmsg" role="status">${hasSong ? 'Your song is ready. ' : ''}The song stays only until you close this page. Use music you have the right to share.</p>`;
   return `<h3>Tune</h3>${f.chips('tune', LABELS.tune)}${card.tune === 'own' ? own : f.check('dholBeat', 'Add dhol beat')}${f.check('autoMusic', 'Start music when the card opens')}
-    <div class="chips" style="margin-top:12px"><button class="hot" data-act="music">Play or stop</button></div>`;
-};
-
-export const TABS: Record<string, Tab> = {
-  Designs,
-  Scene,
-  Opening,
-  Couple,
-  Words,
-  Functions,
-  Sections,
-  Photos,
-  Music,
+    <div class="chips" style="margin-top:12px"><button data-act="music">Play or stop</button></div>`;
 };

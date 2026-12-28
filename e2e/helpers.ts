@@ -6,18 +6,7 @@ import { SAMPLE_CARD } from '@nimantran/card-schema';
 export const MAKER_KEY = 'e2e-key';
 
 /** Fails a test when any page it opened throws an error. */
-export const test = base.extend<{ errors: string[]; guided: boolean }>({
-  /** Most tests drive every setting at once. A test that wants the guided steps says `test.use({ guided: true })`. */
-  guided: [false, { option: true }],
-  page: async ({ page, guided }, use) => {
-    await page.addInitScript(
-      (mode) => {
-        if (!localStorage.getItem('nimantran-mode')) localStorage.setItem('nimantran-mode', `"${mode}"`);
-      },
-      guided ? 'guided' : 'advanced',
-    );
-    await use(page);
-  },
+export const test = base.extend<{ errors: string[] }>({
   errors: [
     async ({ context }, use) => {
       const errors: string[] = [];
@@ -51,7 +40,7 @@ export async function makeCard(
 export async function openStudio(page: Page): Promise<void> {
   await page.goto('/');
   await page.click('#blank');
-  await expect(page.locator('#tabs')).toBeVisible();
+  await expect(page.locator('#steps')).toBeVisible();
 }
 /** Tries to scroll sideways, because decoration that is clipped on purpose is fine. */
 export async function noSidewaysScroll(page: Page, selector: string): Promise<void> {

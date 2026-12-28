@@ -1,7 +1,14 @@
+import type { Page } from '@playwright/test';
 import { LANGUAGES, TEMPLATE_IDS } from '@nimantran/card-schema';
 import { LOCALES } from '@nimantran/i18n';
 import { expect, noSidewaysScroll, openStudio, test } from './helpers';
 
+const STEPS = ['look', 'names', 'functions', 'details', 'finish'];
+/** Less common settings sit in groups that start closed. */
+const openEveryGroup = (page: Page) =>
+  page.evaluate(() =>
+    document.querySelectorAll<HTMLDetailsElement>('#ctl details[data-more]').forEach((d) => (d.open = true)),
+  );
 const PHOTO = 'apps/web/public/art/kamal-share.jpg';
 
 test('the gallery filters designs and opens a demo', async ({ page }) => {
@@ -22,8 +29,9 @@ test('every option in the editor draws a card', async ({ page }) => {
   test.slow();
   await openStudio(page);
   let count = 0;
-  for (const tab of ['Scene', 'Opening', 'Couple', 'Words', 'Photos', 'Music']) {
-    await page.click(`#t-${tab}`);
+  for (const step of STEPS) {
+    await page.click(`#s-${step}`);
+    await openEveryGroup(page);
     const options = await page
       .locator('#ctl [data-set]')
       .evaluateAll((all) => all.map((item) => ({ ...(item as HTMLElement).dataset })));
@@ -38,7 +46,7 @@ test('every option in the editor draws a card', async ({ page }) => {
 
 test('each language button shows its own name and changes the card', async ({ page }) => {
   await openStudio(page);
-  await page.click('#t-Words');
+  await page.click('#s-names');
   for (const id of LANGUAGES) {
     const button = page.locator(`[data-set=language][data-v=${id}]`);
     await expect(button).toHaveText(LOCALES[id].name);
@@ -49,19 +57,20 @@ test('each language button shows its own name and changes the card', async ({ pa
 
 test('undo, saved cards and photos survive a reload', async ({ page }) => {
   await openStudio(page);
-  await page.click('#t-Words');
+  await page.click('#s-names');
   await page.fill('#i-firstName', 'Kabir');
   await expect(page.locator('#undo')).toBeEnabled();
   await page.click('#undo');
   await expect(page.locator('#n1')).not.toHaveText('Kabir');
   await page.click('#redo');
   await expect(page.locator('#n1')).toHaveText('Kabir');
-  await page.click('#t-Designs');
+  await page.click('#s-look');
+  await page.click('[data-more=saved] summary');
   await page.fill('#sname', 'Test <b>');
   await page.click('[data-act=save]');
   await page.click('[data-act=reset]');
   await page.click('[data-act=open]');
-  await page.click('#t-Photos');
+  await page.click('#s-details');
   await page.setInputFiles('#pf', [PHOTO, PHOTO]);
   await expect(page.locator('.pics img')).toHaveCount(2);
   await page.reload();
@@ -71,7 +80,7 @@ test('undo, saved cards and photos survive a reload', async ({ page }) => {
 
 test('functions can be added, changed, moved and split by side', async ({ page }) => {
   await openStudio(page);
-  await page.click('#t-Functions');
+  await page.click('#s-functions');
   const before = await page.locator('.ev').count();
   await page.click('[data-act=function-add]');
   await expect(page.locator('.ev')).toHaveCount(before + 1);
@@ -93,7 +102,7 @@ test('functions can be added, changed, moved and split by side', async ({ page }
 
 test('the scratch panel hides the date until it is revealed', async ({ page }) => {
   await openStudio(page);
-  await page.click('#t-Opening');
+  await page.click('#s-look');
   await page.check('#i-scratchDate');
   await page.click('#view');
   await page.click('#open');
@@ -116,8 +125,9 @@ test('a small phone never scrolls sideways', async ({ page }) => {
   await page.goto('/');
   await noSidewaysScroll(page, '#home');
   await page.click('#blank');
-  for (const tab of ['Designs', 'Scene', 'Words', 'Functions', 'Sections']) {
-    await page.click(`#t-${tab}`);
+  for (const step of STEPS) {
+    await page.click(`#s-${step}`);
+    await openEveryGroup(page);
     await noSidewaysScroll(page, '#ctl');
   }
   await noSidewaysScroll(page, '#card');

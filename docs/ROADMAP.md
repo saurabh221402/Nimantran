@@ -9,7 +9,7 @@ Work from the top. Tick what is done and delete old phases when they stop being 
 - [ ] Host the fonts ourselves, only the scripts each card needs. It is faster and more private.
 - [ ] Improve the weakest painted scene until it matches the best. Repeat until no scene is clearly weakest.
 - [ ] Make the couple as beautiful as the painted scenes. Today the couple is flat drawing.
-- [x] A guided form for shops, in the order they ask customers (E-8). Five steps, with every setting still one tap away.
+- [x] A guided form for shops, in the order they ask customers (E-8). Five steps, and every setting is inside them.
 - [ ] Prepare a simple sheet for each language so a native speaker can approve or correct every phrase (C-10). **Owner** finds the speakers.
 - [ ] Make the family page as easy as the guided steps: search the guest list, a reminder for those who have not replied (F-12), and in-page dialogs in place of `confirm()` and `prompt()`, which look broken inside WhatsApp.
 - [ ] Accessibility pass on the editor: keyboard use, focus, labels and contrast of the editor's own colours (the card's colours are already checked).

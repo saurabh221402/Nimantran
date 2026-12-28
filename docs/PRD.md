@@ -53,7 +53,7 @@ Printed cards, guest travel booking, gift payments, an app to install, editing b
 | E-5 | Up to 8 photos, made smaller in the browser, with location data removed  | Done   |
 | E-6 | Cards can be saved by name in the browser, for shops with many customers | Done   |
 | E-7 | Before publishing, a list of sample text that is still there             | Done   |
-| E-8 | A guided form in the order a shop would ask the questions                | Open   |
+| E-8 | A guided form in the order a shop would ask the questions                | Done   |
 | E-9 | The editor's own labels in Hindi                                         | Open   |
 
 ## Families and guests (F)

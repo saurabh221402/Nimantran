@@ -92,6 +92,11 @@ export class Publisher {
     const changed = this.current() !== this.published;
     this.button.textContent = changed ? 'Update live card' : 'Up to date';
     this.button.disabled = !changed;
+    // The same button in the last step of the editor.
+    for (const copy of document.querySelectorAll<HTMLButtonElement>('[data-act=publish]')) {
+      copy.textContent = changed ? 'Update live card' : 'Up to date';
+      copy.disabled = !changed;
+    }
   }
 
   private ask(onPublished: (message: string) => void): void {

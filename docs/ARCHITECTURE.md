@@ -26,8 +26,8 @@ Browser ── /            gallery and editor          (static files)
 
 - `card/card-view.ts` draws a card from a `CardState`. The editor and the guest page both use it, so what the family sees is what guests get. It remembers what each part was drawn from and skips parts that did not change.
 - `card/` helpers: `sections` (HTML below the cover), `opening`, `petals` (canvas), `scratch`, `music` (Web Audio), `reply-form`, `flat-art` (drawn scenes, couple and icons).
-- `studio/steps.ts` is the guided flow: five steps built from the same field helpers and `data-in` / `data-act` controls as the tabs, so it needs no event code of its own. `Panel` shows either the steps or the tabs.
-- `studio/editor.ts` holds the card being edited, undo history and saved cards. `panel.ts` turns clicks and typing into changes. `tabs.ts` is the HTML for each tab. Controls name the field they change, such as `data-in="groom.skin"`, so most new options need no new event code.
+- `studio/steps.ts` is the editor: five steps (look, names, functions, details, finish). `sections.ts` holds the blocks they are made of, and less common settings sit in groups that start closed. A family's live card gets two pages, Guests and Replies, before the steps.
+- `studio/editor.ts` holds the card being edited, undo history and saved cards. `panel.ts` shows one step at a time and turns clicks and typing into changes. Controls name the field they change, such as `data-in="groom.skin"`, so most new options need no new event code.
 - `family/publisher.ts` makes a card live and updates it. `family-page.ts` adds the Guests and Replies tabs.
 - `lib/color.ts` works out every colour from the two the family picks and keeps text readable.
 
@@ -53,7 +53,7 @@ Four tables in `apps/server/migrations`: `cards` (the card as JSON, plus the has
 
 The card is one JSON value because it is always read and saved whole. `normalizeCard` runs on the server when it is saved and in the browser when it is opened, so an old card gains new fields by itself.
 
-**To add an option:** put it in `options.ts` and `card.ts`, give it a fallback in `normalize.ts` and a sample value in `templates.ts`, label it in `studio/labels.ts`, place the control in `studio/tabs.ts`, and draw it in `card/`. The type checker finds most steps you forget.
+**To add an option:** put it in `options.ts` and `card.ts`, give it a fallback in `normalize.ts` and a sample value in `templates.ts`, label it in `studio/labels.ts`, place the control in a block of `studio/sections.ts`, and draw it in `card/`. The type checker finds most steps you forget.
 
 ## Tests
 

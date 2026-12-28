@@ -5,7 +5,7 @@ import { byId, esc, pressed } from '../lib/dom';
 import { showLost } from '../lost';
 import type { Editor } from '../studio/editor';
 import type { Panel } from '../studio/panel';
-import type { Tab } from '../studio/tabs';
+import type { Step } from '../studio/steps';
 import { copyText, guestLink, parseGuests, toCsv, whatsappLink } from './share';
 
 type Filter = 'all' | 'yes' | 'no' | 'waiting';
@@ -16,9 +16,12 @@ const FILTERS: Record<Filter, string> = {
   waiting: 'Not replied',
 };
 
-/** Guest links and replies, shown as two more tabs in the editor. */
+/** Guest links and replies, shown as two pages before the steps of the editor. */
 export class FamilyPage {
-  readonly tabs: Record<string, Tab> = { Guests: () => this.drawGuests(), Replies: () => this.drawReplies() };
+  readonly pages: Step[] = [
+    { id: 'guests', short: 'Guests', page: '☰', render: () => this.drawGuests() },
+    { id: 'replies', short: 'Replies', page: '✓', render: () => this.drawReplies() },
+  ];
   private guests: Guest[];
   private replies: Reply[];
   private filter: Filter = 'all';

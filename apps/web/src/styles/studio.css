@@ -54,41 +54,19 @@
   opacity: 0.4;
   cursor: default;
 }
-#tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 4px;
-  padding: 0 12px;
-  border-bottom: 2px solid #f0dbe3;
-  flex: none;
-}
-#panel #tabs button {
-  background: none;
-  border-radius: 0;
-  padding: 6px 8px;
-  flex: none;
-  border-bottom: 4px solid #0000;
-}
-#panel #tabs button[aria-selected='true'] {
-  border-color: #b3124f;
-  color: #b3124f;
-}
-/* The guided steps replace the tabs until someone asks for every setting. */
+/* The steps of the editor, one after the other. */
 #steps {
-  display: none;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
   gap: 4px;
   padding: 6px 12px;
   border-bottom: 2px solid #f0dbe3;
   flex: none;
 }
-body.wizard #steps {
-  display: flex;
-}
-body.wizard #tabs {
-  display: none;
-}
 #panel #steps button {
-  flex: 1 1 0;
+  flex: 1 0 auto;
+  min-width: 62px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -283,7 +261,7 @@ body.wizard #tabs {
   font-weight: 700;
 }
 /* One line per function, opened only when it needs a change. */
-.fn summary {
+.fold summary {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -293,10 +271,10 @@ body.wizard #tabs {
   cursor: pointer;
   list-style: none;
 }
-.fn summary::-webkit-details-marker {
+.fold summary::-webkit-details-marker {
   display: none;
 }
-.fn summary::after {
+.fold summary::after {
   content: '▾';
   position: absolute;
   right: 6px;
@@ -304,15 +282,18 @@ body.wizard #tabs {
   transform: translateY(-50%);
   font-size: 18px;
 }
-.fn[open] summary::after {
+.fold[open] summary::after {
   content: '▴';
 }
-.fn summary b {
+.fold summary b {
   font-size: 17px;
 }
-.fn summary span {
+.fold summary span {
   font-size: 14px;
   color: #6b4a58;
+}
+.fold > :nth-child(2) {
+  margin-top: 10px;
 }
 .fn > .line {
   justify-content: flex-end;
@@ -426,11 +407,6 @@ body.wizard #tabs {
   #ctl .pager {
     padding: 8px 18px 10px;
     margin-top: 16px;
-  }
-  #tabs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

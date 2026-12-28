@@ -13,8 +13,7 @@ import { byId } from '../lib/dom';
 import { showLost } from '../lost';
 import { Editor } from './editor';
 import { Gallery } from './gallery';
-import { Panel, wantsGuided } from './panel';
-import { TABS } from './tabs';
+import { Panel } from './panel';
 
 type Place = 'home' | 'studio' | 'guest';
 
@@ -43,14 +42,7 @@ export async function openStudio(link: { slug: string; token: string } | null): 
   );
   const view = new CardView({ showExamplePhotos: true, guestName: 'Sharma family, Dubai' });
   const family = link && api && saved ? new FamilyPage(link.slug, api, editor, saved) : null;
-  const panel = new Panel(
-    editor,
-    view,
-    family ? { ...TABS, ...family.tabs } : TABS,
-    family ? 'Guests' : 'Designs',
-    // A live card already has its details, so a family goes straight to every setting.
-    family ? null : wantsGuided(),
-  );
+  const panel = new Panel(editor, view, family?.pages);
   const go = (place: Place) => {
     document.body.classList.remove('home', 'studio', 'guest');
     document.body.classList.add(place);
@@ -61,7 +53,7 @@ export async function openStudio(link: { slug: string; token: string } | null): 
       panel.useTemplate(id);
       go(demo ? 'guest' : 'studio');
       if (demo) view.replay();
-      else panel.openTab('Designs');
+      else panel.openLook();
     },
   );
   const publisher = new Publisher(editor, link && api && { ...link, api });

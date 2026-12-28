@@ -20,10 +20,10 @@ test('a family makes a card, invites guests and reads their replies', async ({ p
   // Make the card live.
   await page.goto('/');
   await page.click('#gal [data-use=kamal]');
-  await page.click('#t-Words');
+  await page.click('#s-names');
   await page.fill('#i-firstName', 'Kabir');
   await page.fill('#i-secondName', 'Ananya');
-  await page.click('#t-Photos');
+  await page.click('#s-details');
   await page.setInputFiles('#pf', 'apps/web/public/art/noor-share.jpg');
   await expect(page.locator('.pics img')).toHaveCount(1);
   await page.click('#live');
@@ -81,7 +81,7 @@ test('a family makes a card, invites guests and reads their replies', async ({ p
   await expect(third.locator('#rx')).toBeVisible();
 
   // The family sees and downloads the replies.
-  await page.click('#t-Replies');
+  await page.click('#s-replies');
   await page.click('[data-family=reload]');
   await expect(page.locator('.sum')).toContainText('6people coming');
   await expect(page.locator('.sum')).toContainText('1can’t come');
@@ -90,7 +90,7 @@ test('a family makes a card, invites guests and reads their replies', async ({ p
   expect(sheet).toContain(`"'=So happy for you both!"`);
 
   // A change reaches guests only after the family updates the live card.
-  await page.click('#t-Words');
+  await page.click('#s-names');
   await page.fill('#i-venue', 'Umaid Lawns, Jodhpur');
   await expect(page.locator('#live')).toHaveText('Update live card');
   await page.click('#live');
@@ -100,7 +100,7 @@ test('a family makes a card, invites guests and reads their replies', async ({ p
   await expect(first.locator('#body')).toContainText('Umaid Lawns');
 
   // Deleting ends every link.
-  await page.click('#t-Replies');
+  await page.click('#s-replies');
   await page.click('[data-family=wipe]');
   await expect(page.locator('.lost')).toBeVisible();
   await first.reload();
@@ -123,7 +123,7 @@ test('the family page works on a small phone', async ({ page, request }) => {
   await page.goto(`/f/${slug}#${token}`);
   await expect(page.locator('#gl')).toBeVisible();
   await noSidewaysScroll(page, '#ctl');
-  await page.click('#t-Replies');
+  await page.click('#s-replies');
   await noSidewaysScroll(page, '#ctl');
 });
 
